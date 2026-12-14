@@ -4,7 +4,7 @@ A learning project that turns a public sustainability-report PDF into evidence-b
 
 ## Project status
 
-Phase 0 setup is in progress. The project will be built one approved phase at a time; see [docs/AGENT_BRIEF.md](docs/AGENT_BRIEF.md) for the full brief.
+Phase 1 (PDF and Gemini basics) implementation is complete. Its live smoke test needs a public text-based PDF and your AI Studio key; the project otherwise proceeds one approved phase at a time. See [docs/AGENT_BRIEF.md](docs/AGENT_BRIEF.md) for the full brief.
 
 ## Local setup
 
@@ -16,6 +16,27 @@ py -m venv .venv
 python --version
 ```
 
-Copy `.env.example` to `.env` and add your own Gemini API key only when the Gemini phase begins. Never commit `.env`.
+Install the pinned dependencies and create your local environment file:
 
-Dependencies and run/test commands will be documented here as each phase adds them.
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Add your AI Studio key to `.env` only when you are ready to make a Gemini request. Never commit `.env`.
+
+## Phase 1: PDF and Gemini
+
+Place a public, text-based sustainability report PDF in `data/sample_reports/`. From the project root, run the focused tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+To process one page using Gemini, set the API key in `.env`, then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.phase1_demo .\data\sample_reports\public_report.pdf --page 1
+```
+
+Run the same command again to read the response from the local cache instead of calling Gemini again.
