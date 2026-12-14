@@ -1,0 +1,25 @@
+# Environment and secrets
+.env
+.venv/
+venv/
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local data and generated files
+*.sqlite
+*.sqlite3
+*.db
+.cache/
+
+# Editors and operating systems
+.vscode/*
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
