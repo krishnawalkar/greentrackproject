@@ -26,7 +26,7 @@ These rules override anything else in this brief. If a step would break one, sto
 
 ## Architecture and tech stack
 
-In Phases 1 to 4 the Streamlit app calls `src/pipeline.py` directly on my machine and stores data in SQLite. In Phase 5 the same pipeline moves behind a Cloud Function and the data moves to Cloud SQL. Only `config.py` and `db.py` should change between the two setups.
+**Approved Phase 5 scope change (2026-12-15):** Use Supabase Postgres instead of Cloud SQL and keep the Streamlit app and Python HTTP function running locally. Continue using the Gemini Developer API; defer GCP, Vertex AI, and public deployment. The app and local function reuse `src/pipeline.py`, with database selection configured in `config.py` and `db.py`.
 
 The reviewer uploads a PDF in the Streamlit app. The pipeline reads the PDF, sends page text to Gemini, and writes facts and drafted answers to the database. The app reads those answers back and saves the reviewer's decisions.
 
@@ -34,9 +34,10 @@ Check each package's current name and version before installing, and ask me befo
 
 - Language and tools: Python 3.11 or newer, VS Code, Git and GitHub, `python-dotenv`, `pytest`.
 - PDF and data: a PDF text library such as `pypdf` or `pdfplumber`, `pydantic` for schemas, `sqlalchemy` for the database layer, `pyyaml` for the question list.
-- Gen AI: the current official Google Gen AI Python SDK, with a Gemini API key from AI Studio for development and Vertex AI for one demo call.
+- Gen AI: the current official Google Gen AI Python SDK with a Gemini API key from AI Studio.
 - App: Streamlit.
-- GCP: Cloud SQL for PostgreSQL, Cloud Functions (via the Functions Framework locally), Vertex AI Model Garden.
+- Database: SQLite locally by default, with Supabase Postgres as the optional Phase 5 backend.
+- Local HTTP function: Functions Framework for Python; no GCP deployment in the approved Phase 5 scope.
 
 ## Repo structure and data model
 
@@ -60,20 +61,20 @@ disclosure-assistant/
 │   ├── gemini_client.py      # one wrapper: retry, cache, JSON mode
 │   ├── extract.py            # facts from chunks
 │   ├── draft.py              # answers per question
-│   ├── db.py                 # SQLite now, Cloud SQL later
+│   ├── db.py                 # SQLite and Supabase Postgres
 │   └── pipeline.py           # ties the steps together
 ├── app/
 │   └── streamlit_app.py      # upload, review, approve
 ├── functions/
 │   └── process_document/
-│       └── main.py           # Cloud Function entry point
+│       └── main.py           # Local HTTP function entry point
 └── tests/
     ├── test_pdf_reader.py
     ├── test_extract.py
     └── test_draft.py
 ```
 
-The database has four tables. Use plain SQL with SQLAlchemy so the same code runs on SQLite and on Cloud SQL (Postgres).
+The database has four tables. Use plain SQL with SQLAlchemy so the same code runs on SQLite and PostgreSQL.
 
 | Table | Key columns |
 |---|---|
@@ -95,10 +96,10 @@ Work one phase at a time, in order. At the end of each phase, stop, tell me what
 | 2. Fact extraction | 2-3 | `extract.py` with a Pydantic schema, plus the documents and facts tables | Structured output, validation, SQL basics | Facts from a sample report appear in SQLite, each with a page number and source text |
 | 3. Drafting answers | 3 | `questions.yaml` (about 15 questions), `draft.py`, the answers table | Prompt design, grounding, confidence | Every answer has a source passage or says "Not found in document"; tests pass with Gemini mocked |
 | 4. Review UI | 4 | Streamlit app: upload, run, review table, edit, approve | Streamlit, app state, simple UX | I can upload a PDF and approve all answers in the browser, and reviews rows are saved |
-| 5. GCP deployment | 5 | GCP project, budget alert, Cloud SQL (Postgres), Cloud Function wrapping `pipeline.py`, one Vertex AI Gemini call | Console, IAM basics, Cloud SQL, Cloud Functions, Model Garden | The function runs from a URL, writes to Cloud SQL, and the Vertex call works once |
-| 6. Polish and cleanup | 6 | README with architecture and screenshots, demo script, `LEARNING_LOG.md`, tests green, Cloud SQL stopped or deleted | Documentation, cost hygiene | A teammate can clone the repo and run the demo from the README alone |
+| 5. Supabase database | 5 | Supabase Postgres backend for `pipeline.py`; keep Streamlit and the Python HTTP function local; use Gemini Developer API | PostgreSQL, connection pooling, TLS, local HTTP services | The local app reads and writes Supabase Postgres; tests pass with external services mocked |
+| 6. Polish and cleanup | 6 | README with architecture and screenshots, demo script, `LEARNING_LOG.md`, tests green | Documentation, cost hygiene | A teammate can clone the repo and run the demo from the README alone |
 
-If Phase 5 would exceed the free credits or I cannot sign up for GCP, keep SQLite and run the function with the local Functions Framework instead. Tell me this before doing it.
+If Supabase plan limits or costs do not fit, keep SQLite and run the function with the local Functions Framework instead. Check the current Supabase plan and pricing before creating a project or upgrading it.
 
 ## Gemini extraction and drafting rules
 
