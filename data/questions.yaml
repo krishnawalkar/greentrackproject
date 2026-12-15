@@ -1,0 +1,46 @@
+questions:
+  - id: scope_1_emissions
+    text: What Scope 1 greenhouse gas emissions does the report disclose?
+    match_terms: ["scope 1"]
+  - id: scope_2_emissions
+    text: What Scope 2 greenhouse gas emissions does the report disclose?
+    match_terms: ["scope 2"]
+  - id: scope_3_emissions
+    text: What Scope 3 greenhouse gas emissions does the report disclose?
+    match_terms: ["scope 3"]
+  - id: total_ghg_emissions
+    text: What total greenhouse gas emissions does the report state?
+    match_terms: ["total ghg emissions", "total greenhouse gas emissions"]
+  - id: energy_consumption
+    text: How much energy does the report say was consumed?
+    match_terms: ["energy consumption", "energy use", "total energy"]
+  - id: renewable_energy_share
+    text: What share of the reported energy came from renewable sources?
+    match_terms: ["renewable energy share", "renewable electricity share"]
+  - id: renewable_energy_consumption
+    text: How much renewable energy does the report say was used?
+    match_terms: ["renewable energy consumption", "renewable energy use"]
+  - id: water_withdrawal
+    text: What water withdrawal amount does the report disclose?
+    match_terms: ["water withdrawal", "water withdrawn"]
+  - id: water_consumption
+    text: What water consumption or water use amount does the report disclose?
+    match_terms: ["water consumption", "water use"]
+  - id: waste_generated
+    text: What amount of waste does the report say was generated?
+    match_terms: ["waste generated", "total waste"]
+  - id: emissions_reduction_target
+    text: What greenhouse gas emissions reduction target does the report describe?
+    match_terms: ["emissions reduction target", "ghg reduction target"]
+  - id: target_base_year
+    text: What base year does the report use for an environmental target?
+    match_terms: ["base year", "baseline year"]
+  - id: target_deadline
+    text: By what year does the report say an environmental target should be met?
+    match_terms: ["target year", "target deadline"]
+  - id: reporting_year
+    text: Which reporting year or period does the report identify?
+    match_terms: ["reporting year", "reporting period"]
+  - id: net_zero_commitment
+    text: Does the report state a net-zero or carbon-neutral commitment?
+    match_terms: ["net zero", "carbon neutral"]
